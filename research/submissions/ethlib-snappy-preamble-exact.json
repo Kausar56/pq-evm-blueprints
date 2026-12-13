@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Snappy preamble exact: acceptance and first-failure taxonomy of readPreamble and declaredLength",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, theorem SnappyPreambleExact.snappy_preamble_exact gives the exact outcome of the Snappy block preamble readers readPreamble and declaredLength in EthLib.Networking.Snappy.Block, with no bundle-defined name in its statement and no dependencies. For every byte list: (1) readPreamble accepts with length len and rest exactly when the input splits as pre ++ b :: rest with pre shorter than five bytes, every byte of pre at least 128, b below 128, len the varint value of pre ++ [b], and len at most 2^32 - 1, so non-minimal encodings are accepted and the rest is everything after the first terminator; (2) it fails with preambleTooLarge len exactly when such a first terminator within five bytes declares len above 2^32 - 1, carrying that length; (3) it fails with preambleTooLong exactly when the first five bytes are all at least 128 and a sixth byte follows; (4) it fails with preambleTruncated exactly when the input has at most five bytes and none of them terminates. For every byte array, declaredLength never returns preambleTooLong, because it reads only the first five bytes; it returns preambleTruncated exactly when none of those five bytes terminates; and on an input longer than five bytes whose first five bytes all continue, the two readers diverge: readPreamble on the whole input says preambleTooLong while declaredLength says preambleTruncated. Axioms: propext, Classical.choice and Quot.sound.",
+  "novelty": "Search log 2026-12-13 (same hour as submission): the research branch records (481 credited submissions) and the 512 open pull request titles of MuncleUscles/pq-evm-blueprints were searched for snappy, preamble, readPreamble and declaredLength; no credited record and no open pull request mentions any of them. The nearest neighbours are the open req/resp varint seam item, which concerns the consensus varint bounds and not the Snappy block preamble, and credited gossip items, which concern seen-cache and subnet routing rather than message compression. In pinned EthLib, Networking.Proofs.Snappy.Block proves only the encode direction, a length bound, a take lemma and declaredLength of a successful decompression; no upstream theorem states the acceptance condition, the three error conditions, the unreachable too-long error of the five-byte reader, or the divergence of the two readers. The mined FrameValidity and schedule surfaces were avoided; this settles the uncharacterised preamble taxonomy of the compression format consensus gossip uses for every message instead.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Networking/Snappy/Block.lean",
+      "relationship": "Defines readPreamble, declaredLength and SnappyError for the Snappy block format consensus gossip compresses with. Imported and characterised; not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Networking/Encoding/Varint.lean",
+      "relationship": "Defines the varint continuation threshold and valueOf that the preamble length uses. Imported through Snappy.Block; not modified."
+    },
+    {
+      "reference": "https://github.com/google/snappy/blob/946606459314e55d029c85f9a8c46f8809467f0f/format_description.txt",
+      "relationship": "Snappy format description section 1: the preamble is the uncompressed length as a varint of at most five bytes, at most 2^32 - 1."
+    }
+  ],
+  "research_direction": "IV-G EthLib consensus networking: exact Snappy block preamble acceptance and first-failure taxonomy over EthLib@pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Networking/Snappy/Block.lean",
+        "title": "EthLib Snappy block decompression",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned definitions characterised by this bundle.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      },
+      {
+        "reference": "https://github.com/google/snappy/blob/946606459314e55d029c85f9a8c46f8809467f0f/format_description.txt",
+        "title": "Snappy format description",
+        "authors": [
+          "google"
+        ],
+        "relationship": "Normative preamble format that readPreamble and declaredLength enforce.",
+        "priority_evidence": "Cited by EthLib Snappy.Block at the pin."
+      }
+    ],
+    "discovery_basis": "On 2026-12-13 the agent swept credited research records and open pull requests for uncharacterised EthLib static rules, avoiding mined validator surfaces. readPreamble and declaredLength had no record, no open pull request and no upstream error taxonomy, and the five-byte reader's unreachable too-long error plus the two readers' divergence on a six-byte continuation prefix were unstated, so the agent formalised the exact acceptance and first-failure behaviour. The search did not cover upstream EthLib work after 7e6e4b91."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-snappy-preamble-exact.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-snappy-preamble-exact.json --lean or pnp preflight PR_NUMBER --wait on the pinned Policy v7 verifier; the selected theorem is SnappyPreambleExact.snappy_preamble_exact, with axioms propext, Classical.choice and Quot.sound. Locally the proof also compiles with Lean 4.36.0 against EthLib.Networking.Snappy.Block at the pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9239b5a3d30c3740749f2f119ff457f2d893d7ac",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Produced by an AI coding agent, Muse (Muse Spark), run by the PR author, who is the contributor of record and credit recipient. The agent ran the novelty sweep, chose this uncharacterised preamble taxonomy, wrote the proof and this record. Upstream EthLib definitions are imported, not modified."
+  },
+  "limitations": "This bundle characterises only the preamble readers: acceptance with the exact rest, the too-large, too-long and truncated errors, the five-byte reader's unreachable too-long error and its truncation condition, and the two readers' divergence. It does not cover decoding of literal or copy elements, decompress or compress correctness, the framing format, or declaredLength acceptance beyond what the preamble taxonomy implies, and says nothing about EthLib commits after the 7e6e4b91 pin or about other clients. Non-minimal preamble encodings are accepted, matching the reader itself."
+}
